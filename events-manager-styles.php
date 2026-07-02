@@ -42,14 +42,14 @@ function my_em_admin_styles_page() {
 			//Just add it to the array or replace
 			if( !empty($_REQUEST['style_id']) && array_key_exists($_REQUEST['style_id'], $my_em_styles) ){
 				//A previous style, so we just update
-				$my_em_styles[$_REQUEST['style_id']] = $_REQUEST['style_name'];
+				$my_em_styles[$_REQUEST['style_id']] = sanitize_text_field( wp_unslash( $_REQUEST['style_name'] ) );
 				$EM_Notices->add_confirm('Style Updated');
 			} else {
 				//A new style, so we either add it to the end of the array, or start it off at index 1 if it's the first item to be added.
 				if( count($my_em_styles) > 0 ){
-					$my_em_styles[] = $_REQUEST['style_name'];
+					$my_em_styles[] = sanitize_text_field( wp_unslash( $_REQUEST['style_name'] ) );
 				}else{
-					$my_em_styles[1] = $_REQUEST['style_name'];
+					$my_em_styles[1] = sanitize_text_field( wp_unslash( $_REQUEST['style_name'] ) );
 				}			
 				$EM_Notices->add_confirm('Style Added');
 			}
@@ -143,7 +143,7 @@ function my_em_styles_table_layout() {
 								<div class='form-field form-required'>
 									<label for='style-name'>Style Name</label>
 									<?php if( !empty($_REQUEST['style_id']) && array_key_exists($_REQUEST['style_id'], $my_em_styles)): ?>
-									<input id='style-name' name='style_name' type='text' size='40' value="<?php echo $my_em_styles[$_REQUEST['style_id']]; ?>" />
+									<input id='style-name' name='style_name' type='text' size='40' value="<?php echo esc_attr( $my_em_styles[$_REQUEST['style_id']] ); ?>" />
 									<input id='style-id' name='style_id' type='hidden' value="<?php echo $_REQUEST['style_id']; ?>" />
 									<?php else: ?>
 									<input id='style-name' name='style_name' type='text' size='40' />
@@ -323,7 +323,7 @@ function my_em_styles_search_form(){
 			<select name="style">
 				<option value=''>All Styles</option>
 				<?php foreach($my_em_styles as $style_id=>$style_name): ?>
-				 <option value="<?php echo $style_id; ?>" <?php echo (!empty($_REQUEST['style']) && $_REQUEST['style'] == $style_id) ? 'selected="selected"':''; ?>><?php echo $style_name; ?></option>
+				 <option value="<?php echo $style_id; ?>" <?php echo (!empty($_REQUEST['style']) && $_REQUEST['style'] == $style_id) ? 'selected="selected"':''; ?>><?php echo esc_html( $style_name ); ?></option>
 				<?php endforeach; ?>
 			</select>
 		</label>
@@ -450,7 +450,7 @@ function my_em_styles_content($content){
 	}elseif($wp_query->get('styles_page')){
 		$content ='';
 		foreach($my_em_styles as $style_id => $style_name){
-			$content .= "<h4>$style_name</h4>";
+			$content .= '<h4>' . esc_html( $style_name ) . '</h4>';
 			$content .= EM_Events::output(array('style'=>$style_id)); 			
 		}
 	}
